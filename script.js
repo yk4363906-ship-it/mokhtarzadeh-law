@@ -314,7 +314,7 @@ if (searchForm && searchInput) {
     try {
       const response = await fetch(
         SUPABASE_URL +
-          "/rest/v1/comments?select=id,name,comment,created_at&approved=eq.true&order=created_at.desc",
+          "/rest/v1/comments?select=id,name,comment,created_at&order=created_at.desc",
         {
           method: "GET",
           headers,

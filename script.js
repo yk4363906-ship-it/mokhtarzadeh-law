@@ -1,189 +1,158 @@
- 
-  // جست‌وجو و نمایش نتایج زیر کادر جست‌وجو
-  const searchForm = document.getElementById("siteSearchForm");
-  const searchInput = document.getElementById("siteSearch");
-  const searchMessage = document.getElementById("searchMessage");
+  
+// =====================================
+// جست‌وجوی سایت
+// =====================================
 
-  function normalizeText(value) {
-    return String(value || "")
-      .toLowerCase()
-      .replace(/[يى]/g, "ی")
-      .replace(/ك/g, "ک")
-      .replace(/[\u064B-\u065F\u0670]/g, "")
-      .replace(/\u200c/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+const searchForm = document.getElementById("siteSearchForm");
+const searchInput = document.getElementById("siteSearch");
+const searchMessage = document.getElementById("searchMessage");
+
+function normalizeText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/\u200c/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+let searchResults = document.getElementById("searchResults");
+
+if (!searchResults && searchForm) {
+  searchResults = document.createElement("div");
+  searchResults.id = "searchResults";
+  searchResults.style.cssText =
+    "width:100%;margin-top:12px;display:flex;flex-direction:column;gap:10px;";
+
+  if (searchMessage) {
+    searchMessage.insertAdjacentElement("afterend", searchResults);
+  } else {
+    searchForm.insertAdjacentElement("afterend", searchResults);
   }
+}
 
-  // ساخت محل نمایش نتایج زیر جست‌وجو
-  let searchResults = document.getElementById("searchResults");
+if (!document.getElementById("search-results-style")) {
+  const style = document.createElement("style");
+  style.id = "search-results-style";
+  style.textContent = `
+    #searchResults .search-result-item {
+      display:block;width:100%;padding:14px;
+      border:1px solid #d8c39a;border-radius:10px;
+      background:#fff;color:#202b3c;text-align:right;
+      cursor:pointer;font-family:inherit;line-height:1.9;
+    }
+    #searchResults .search-result-item:hover {
+      background:#f8f2e8;border-color:#b18a45;
+    }
+    #searchResults .search-result-title {
+      display:block;font-weight:bold;color:#a47c37;margin-bottom:5px;
+    }
+    #searchResults .search-result-text {
+      display:block;font-size:13px;color:#555;
+    }
+  `;
+  document.head.appendChild(style);
+}
 
-  if (!searchResults && searchForm) {
-    searchResults = document.createElement("div");
-    searchResults.id = "searchResults";
-    searchResults.style.cssText = `
-      width: 100%;
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    `;
+function performSearch() {
+  if (!searchInput || !searchResults) return;
 
+  const query = normalizeText(searchInput.value);
+  searchResults.replaceChildren();
+
+  if (searchMessage) searchMessage.textContent = "";
+  if (!query) return;
+
+  const sections = Array.from(
+    document.querySelectorAll("main section[id]")
+  ).filter(section => section.id !== "search-section");
+
+  const matches = sections.filter(section =>
+    normalizeText(section.innerText).includes(query)
+  );
+
+  if (!matches.length) {
     if (searchMessage) {
-      searchMessage.insertAdjacentElement("afterend", searchResults);
-    } else {
-      searchForm.insertAdjacentElement("afterend", searchResults);
+      searchMessage.textContent = "مطلبی با این عبارت پیدا نشد.";
     }
+    return;
   }
 
-  // ظاهر نتایج
-  if (!document.getElementById("search-results-style")) {
-    const style = document.createElement("style");
-    style.id = "search-results-style";
-    style.textContent = `
-      #searchResults .search-result-item {
-        display: block;
-        width: 100%;
-        padding: 14px;
-        border: 1px solid #d8c39a;
-        border-radius: 10px;
-        background: #fff;
-        color: #202b3c;
-        text-align: right;
-        cursor: pointer;
-        transition: background 0.2s, border-color 0.2s;
-        font-family: inherit;
-        line-height: 1.9;
-      }
+  matches.forEach(section => {
+    const heading = section.querySelector("h1, h2, h3, h4");
+    const title = heading ? heading.innerText.trim() : "مطالب سایت";
 
-      #searchResults .search-result-item:hover {
-        background: #f8f2e8;
-        border-color: #b18a45;
-      }
+    const paragraphs = Array.from(
+      section.querySelectorAll("p, li, h3, h4")
+    );
 
-      #searchResults .search-result-title {
-        display: block;
-        font-weight: bold;
-        color: #a47c37;
-        margin-bottom: 5px;
-      }
+    const matched = paragraphs.find(paragraph =>
+      normalizeText(paragraph.innerText).includes(query)
+    );
 
-      #searchResults .search-result-text {
-        display: block;
-        font-size: 13px;
-        color: #555;
+    const excerpt = matched
+      ? matched.innerText.trim()
+      : section.innerText.trim();
+
+    const result = document.createElement("button");
+    result.type = "button";
+    result.className = "search-result-item";
+
+    const titleElement = document.createElement("span");
+    titleElement.className = "search-result-title";
+    titleElement.textContent = title;
+
+    const textElement = document.createElement("span");
+    textElement.className = "search-result-text";
+    textElement.textContent =
+      excerpt.length > 220 ? excerpt.substring(0, 220) + "..." : excerpt;
+
+    result.append(titleElement, textElement);
+
+    result.addEventListener("click", () => {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const nav = document.getElementById("mainNav");
+      const toggle = document.getElementById("menuToggle");
+
+      if (nav && toggle) {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.textContent = "☰";
       }
-    `;
-    document.head.appendChild(style);
+    });
+
+    searchResults.appendChild(result);
+  });
+
+  if (searchMessage) {
+    searchMessage.textContent =
+      matches.length +
+      " بخش مرتبط پیدا شد. برای خواندن مطلب کامل کلیک کنید.";
   }
+}
 
-  function performSearch() {
-    if (!searchInput || !searchResults) return;
+if (searchForm && searchInput) {
+  searchForm.addEventListener("submit", event => {
+    event.preventDefault();
+    performSearch();
+  });
 
-    const query = normalizeText(searchInput.value);
-
-    searchResults.replaceChildren();
-
-    if (searchMessage) {
-      searchMessage.textContent = "";
-    }
-
-    if (!query) return;
-
-    const sections = Array.from(
-      document.querySelectorAll("main section[id]")
-    ).filter(function (section) {
-      return section.id !== "search-section";
-    });
-
-    const matches = sections.filter(function (section) {
-      return normalizeText(section.innerText).includes(query);
-    });
-
-    if (matches.length === 0) {
-      if (searchMessage) {
-        searchMessage.textContent = "مطلبی با این عبارت پیدا نشد.";
-      }
-      return;
-    }
-
-    matches.forEach(function (section) {
-      const heading = section.querySelector("h1, h2, h3, h4");
-
-      const title = heading
-        ? heading.innerText.trim()
-        : "مطالب سایت";
-
-      // پیدا کردن پاراگراف مرتبط
-      const paragraphs = Array.from(
-        section.querySelectorAll("p, li, h3, h4")
-      );
-
-      const matchedParagraph = paragraphs.find(function (paragraph) {
-        return normalizeText(paragraph.innerText).includes(query);
-      });
-
-      const excerpt = matchedParagraph
-        ? matchedParagraph.innerText.trim()
-        : section.innerText.trim();
-
-      const result = document.createElement("button");
-      result.type = "button";
-      result.className = "search-result-item";
-
-      const titleElement = document.createElement("span");
-      titleElement.className = "search-result-title";
-      titleElement.textContent = title;
-
-      const textElement = document.createElement("span");
-      textElement.className = "search-result-text";
-      textElement.textContent =
-        excerpt.length > 220
-          ? excerpt.substring(0, 220) + "..."
-          : excerpt;
-
-      result.append(titleElement, textElement);
-
-      // رفتن به بخش کامل مطلب با کلیک روی نتیجه
-      result.addEventListener("click", function () {
-        section.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-
-        // بستن منوی موبایل در صورت باز بودن
-        if (mainNav && menuToggle) {
-          mainNav.classList.remove("open");
-          menuToggle.setAttribute("aria-expanded", "false");
-          menuToggle.textContent = "☰";
-        }
-      });
-
-      searchResults.appendChild(result);
-    });
-
-    if (searchMessage) {
-      searchMessage.textContent =
-        matches.length + " بخش مرتبط پیدا شد. برای خواندن مطلب کامل کلیک کنید.";
-    }
-  }
-
-  if (searchForm && searchInput) {
-    searchForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      performSearch();
-    });
-
-    searchInput.addEventListener("input", performSearch);
-  }
+  searchInput.addEventListener("input", performSearch);
+}
 
 // =====================================
-// مدیریت دیدگاه‌ها با اتصال به Supabase
+// مدیریت دیدگاه‌ها با Supabase
 // =====================================
 
 (function () {
-  const SUPABASE_URL = "https://ecwrkmjxlkoxpbarxnev.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_PllZ5xkb7ez_ihE0_mVtAA_ydyXKZ7y";
+  const SUPABASE_URL =
+    "https://ecwrkmjxlkoxpbarxnev.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_PllZ5xkb7ez_ihE0_mVtAA_ydyXKZ7y";
 
   const commentForm = document.getElementById("commentForm");
   const commentList = document.getElementById("commentList");
@@ -192,9 +161,11 @@
   const nameInput = document.getElementById("commentName");
   const emailInput = document.getElementById("commentEmail");
   const textInput = document.getElementById("commentText");
+  const passwordInput = document.getElementById("commentPassword");
 
-  if (!commentForm || !commentList || !nameInput || !textInput) {
-    console.error("بخش دیدگاه‌ها در HTML پیدا نشد.");
+  if (!commentForm || !commentList || !nameInput ||
+      !textInput || !passwordInput) {
+    console.error("بخش دیدگاه‌ها یا فیلد رمز پیدا نشد.");
     return;
   }
 
@@ -206,9 +177,38 @@
 
   function showMessage(message, isError) {
     if (!commentMessage) return;
-
     commentMessage.textContent = message;
     commentMessage.style.color = isError ? "#c0392b" : "#287a45";
+  }
+
+  async function callFunction(name, body) {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/rpc/" + name,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body)
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(error || "خطا در ارتباط با سرور");
+    }
+
+    return response.json();
+  }
+
+  function makeButton(text, color, callback) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.style.cssText =
+      "border:0;border-radius:7px;padding:8px 15px;" +
+      "margin:8px 5px 0 0;cursor:pointer;color:white;" +
+      "background:" + color + ";font-family:inherit;";
+    button.addEventListener("click", callback);
+    return button;
   }
 
   function displayComments(comments) {
@@ -219,26 +219,91 @@
       return;
     }
 
-    comments.forEach(function (item) {
+    comments.forEach(item => {
       const card = document.createElement("div");
       card.style.cssText =
-        "padding:15px;margin:12px 0;border:1px solid #d8c39a;border-radius:10px;background:#fff;";
+        "padding:15px;margin:12px 0;border:1px solid #d8c39a;" +
+        "border-radius:10px;background:#fff;";
 
       const name = document.createElement("strong");
       name.textContent = item.name || "کاربر";
-      name.style.display = "block";
-      name.style.color = "#a47c37";
+      name.style.cssText = "display:block;color:#a47c37;";
 
       const message = document.createElement("p");
       message.textContent = item.comment || "";
-      message.style.cssText = "margin:8px 0;line-height:2;color:#333;";
+      message.style.cssText =
+        "margin:8px 0;line-height:2;color:#333;";
 
       const date = document.createElement("small");
       date.textContent = item.created_at
         ? new Date(item.created_at).toLocaleDateString("fa-IR")
         : "";
 
-      card.append(name, message, date);
+      const actions = document.createElement("div");
+
+      const editButton = makeButton("ویرایش", "#a47c37", async () => {
+        const password = prompt("رمز اختصاصی این دیدگاه را وارد کنید:");
+        if (password === null) return;
+
+        const newComment = prompt(
+          "متن جدید دیدگاه را وارد کنید:",
+          item.comment
+        );
+
+        if (newComment === null) return;
+
+        if (!newComment.trim()) {
+          alert("متن دیدگاه نمی‌تواند خالی باشد.");
+          return;
+        }
+
+        try {
+          const success = await callFunction("edit_comment", {
+            p_id: item.id,
+            p_password: password,
+            p_new_comment: newComment.trim()
+          });
+
+          if (success) {
+            alert("دیدگاه با موفقیت ویرایش شد.");
+            await loadComments();
+          } else {
+            alert("رمز اشتباه است یا دیدگاه قابل ویرایش نیست.");
+          }
+        } catch (error) {
+          console.error(error);
+          alert("ویرایش دیدگاه انجام نشد.");
+        }
+      });
+
+      const deleteButton = makeButton("حذف", "#b63b3b", async () => {
+        const password = prompt("رمز اختصاصی این دیدگاه را وارد کنید:");
+        if (password === null) return;
+
+        if (!confirm("آیا مطمئن هستید که می‌خواهید این دیدگاه حذف شود؟")) {
+          return;
+        }
+
+        try {
+          const success = await callFunction("delete_comment", {
+            p_id: item.id,
+            p_password: password
+          });
+
+          if (success) {
+            alert("دیدگاه حذف شد.");
+            await loadComments();
+          } else {
+            alert("رمز اشتباه است یا دیدگاه قابل حذف نیست.");
+          }
+        } catch (error) {
+          console.error(error);
+          alert("حذف دیدگاه انجام نشد.");
+        }
+      });
+
+      actions.append(editButton, deleteButton);
+      card.append(name, message, date, actions);
       commentList.appendChild(card);
     });
   }
@@ -249,10 +314,10 @@
     try {
       const response = await fetch(
         SUPABASE_URL +
-          "/rest/v1/comments?select=id,name,comment,created_at&order=created_at.desc",
+          "/rest/v1/comments?select=id,name,comment,created_at&approved=eq.true&order=created_at.desc",
         {
           method: "GET",
-          headers: headers,
+          headers,
           cache: "no-store"
         }
       );
@@ -263,7 +328,6 @@
 
       const comments = await response.json();
       displayComments(comments);
-
     } catch (error) {
       console.error("خطای دریافت دیدگاه‌ها:", error);
       commentList.textContent =
@@ -271,15 +335,19 @@
     }
   }
 
-  commentForm.addEventListener("submit", async function (event) {
+  commentForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     const name = nameInput.value.trim();
     const email = emailInput ? emailInput.value.trim() : "";
     const comment = textInput.value.trim();
+    const password = passwordInput.value;
 
-    if (!name || !comment) {
-      showMessage("لطفاً نام و متن دیدگاه را وارد کنید.", true);
+    if (!name || !comment || password.length < 8) {
+      showMessage(
+        "نام، متن دیدگاه و رمز حداقل ۸ کاراکتری را وارد کنید.",
+        true
+      );
       return;
     }
 
@@ -292,31 +360,16 @@
     showMessage("در حال ثبت دیدگاه...", false);
 
     try {
-      const response = await fetch(
-        SUPABASE_URL + "/rest/v1/comments",
-        {
-          method: "POST",
-          headers: {
-            ...headers,
-            Prefer: "return=representation"
-          },
-          body: JSON.stringify({
-            name: name,
-            email: email,
-            comment: comment
-          })
-        }
-      );
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "خطای ثبت: " + response.status);
-      }
+      await callFunction("create_comment", {
+        p_name: name,
+        p_email: email,
+        p_comment: comment,
+        p_password: password
+      });
 
       commentForm.reset();
       showMessage("دیدگاه شما با موفقیت ثبت شد.", false);
       await loadComments();
-
     } catch (error) {
       console.error("خطای ثبت دیدگاه:", error);
       showMessage(
@@ -330,15 +383,16 @@
 
   loadComments();
 })();
+
+// =====================================
 // باز و بسته کردن منوی موبایل
+// =====================================
+
 (function () {
   const menuToggle = document.getElementById("menuToggle");
   const mainNav = document.getElementById("mainNav");
 
-  if (!menuToggle || !mainNav) {
-    console.error("دکمه یا منوی موبایل پیدا نشد.");
-    return;
-  }
+  if (!menuToggle || !mainNav) return;
 
   menuToggle.addEventListener("click", function () {
     const isOpen = mainNav.classList.toggle("open");
@@ -347,7 +401,7 @@
     menuToggle.textContent = isOpen ? "×" : "☰";
   });
 
-  mainNav.querySelectorAll("a").forEach(function (link) {
+  mainNav.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", function () {
       mainNav.classList.remove("open");
       menuToggle.setAttribute("aria-expanded", "false");

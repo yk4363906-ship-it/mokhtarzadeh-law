@@ -1,4 +1,4 @@
- 
+  
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -212,18 +212,32 @@
             placeholder="نام و نام خانوادگی خود را وارد کنید"
           >
 
-          <label for="commentEmail">ایمیل</label>
+          <label for="commentEmail">ایمیل (اختیاری)</label>
           <input
             id="commentEmail"
             name="email"
             type="email"
             autocomplete="email"
-            required
-            placeholder="ایمیل شما برای تأیید مالکیت دیدگاه"
+            placeholder="ایمیل شما"
           >
 
           <small class="email-privacy">
             ایمیل شما محرمانه است و برای بازدیدکنندگان نمایش داده نمی‌شود.
+          </small>
+
+          <label for="commentPassword">رمز اختصاصی شما</label>
+          <input
+            id="commentPassword"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+            placeholder="یک رمز حداقل ۸ کاراکتری انتخاب کنید"
+          >
+
+          <small class="email-privacy">
+            این رمز را برای ویرایش یا حذف دیدگاه خود نگه دارید.
           </small>
 
           <label for="commentText">متن دیدگاه</label>

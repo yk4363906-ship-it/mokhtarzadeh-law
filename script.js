@@ -577,3 +577,28 @@ if (searchForm && searchInput) {
     });
   });
 })();
+
+// =====================================
+// نمایش و پنهان‌کردن رمز دیدگاه
+// =====================================
+
+(function () {
+  const toggle = document.getElementById("passwordToggle");
+  const passwordInput = document.getElementById("commentPassword");
+
+  if (!toggle || !passwordInput) return;
+
+  function setPasswordVisible(visible) {
+    passwordInput.type = visible ? "text" : "password";
+    toggle.classList.toggle("is-visible", visible);
+    toggle.setAttribute("aria-pressed", visible ? "true" : "false");
+    toggle.setAttribute(
+      "aria-label",
+      visible ? "پنهان کردن رمز" : "نمایش رمز"
+    );
+  }
+
+  toggle.addEventListener("click", function () {
+    setPasswordVisible(passwordInput.type === "password");
+  });
+})();

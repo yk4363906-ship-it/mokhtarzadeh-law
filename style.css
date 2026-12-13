@@ -1,4 +1,4 @@
- :root {
+  :root {
   --navy: #101b31;
   --navy-light: #1c2b46;
   --gold: #bd964b;
@@ -960,4 +960,51 @@ p {
   font-size: 17px;
   font-weight: 500;
   line-height: 2;
+}
+
+/* دکمه نمایش و پنهان‌کردن رمز دیدگاه */
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.password-field input {
+  width: 100%;
+  padding-left: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #7a7264;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: var(--gold);
+}
+
+.password-toggle .icon-eye-off {
+  display: none;
+}
+
+.password-toggle.is-visible .icon-eye {
+  display: none;
+}
+
+.password-toggle.is-visible .icon-eye-off {
+  display: block;
 }
